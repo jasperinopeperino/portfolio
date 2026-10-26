@@ -5,13 +5,44 @@
 
 
 /* ----------------------------------------
-   FONT
+   FONTS
    ---------------------------------------- */
 @font-face {
   font-family: 'MoriGothic';
   src: url('Work/MoriGothic-Regular.woff2') format('woff2');
   font-weight: normal;
   font-style: normal;
+  font-display: swap;
+}
+
+/* Freebies */
+@font-face {
+  font-family: 'SpaceScriptRegular';
+  src: url('Freebies/SpaceasScript-Regular.otf') format('opentype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'SpaceScriptRounded';
+  src: url('Freebies/SpaceasScript-Rounded.otf') format('opentype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TwistSans';
+  src: url('Freebies/TwistSans_Regular.otf') format('opentype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'WhipCream';
+  src: url('Freebies/WhipCream-Regular.otf') format('opentype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'HiddenInPlainTouch';
+  src: url('Freebies/HiddenInPlainTouch-Regular.otf') format('opentype');
   font-display: swap;
 }
 
@@ -22,9 +53,10 @@
 :root {
   --font-main: 'MoriGothic', sans-serif;
 
-  --color-bg:     #000;
-  --color-white:  #fff;
-  --color-accent: greenyellow;
+  --color-bg:      #000;
+  --color-white:   #fff;
+  --color-accent:  greenyellow;
+  --color-tooltip: #bffd5b;
 
   --font-size-body:  15px;
   --font-size-large: 33px;
@@ -48,6 +80,12 @@
   padding: 0;
 }
 
+/* The custom cursor replaces the system cursor everywhere on desktop.
+   (Mobile resets this in the media query at the bottom.) */
+* {
+  cursor: none;
+}
+
 html, body {
   height: 100%;
   background: var(--color-bg);
@@ -57,7 +95,6 @@ html, body {
   font-size: var(--font-size-body);
   line-height: var(--line-height);
   color: var(--color-white);
-  cursor: none;
 }
 
 button {
@@ -65,14 +102,11 @@ button {
   border: none;
   font: inherit;
   color: inherit;
-  padding: 0;
-  cursor: none;
 }
 
 a {
   color: inherit;
   text-decoration: none;
-  cursor: none;
 }
 
 
@@ -113,7 +147,7 @@ a {
 
 
 /* ----------------------------------------
-   ABOUT OVERLAY
+   INFO OVERLAY
    ---------------------------------------- */
 #aboutOverlay {
   position: fixed;
@@ -122,6 +156,7 @@ a {
   width: 50%;
   height: 100%;
   background: var(--color-white);
+  /* Everything inside inherits this colour — no `#aboutOverlay *` needed. */
   color: var(--color-bg);
   z-index: 999;
   overflow-y: auto;
@@ -138,10 +173,6 @@ a {
   transform: translateX(0);
 }
 
-#aboutOverlay * {
-  color: var(--color-bg);
-}
-
 .overlay-inner {
   padding: var(--spacing-lg);
   min-height: 100%;
@@ -149,10 +180,6 @@ a {
   flex-direction: column;
 }
 
-
-/* ----------------------------------------
-   CLOSE BUTTON
-   ---------------------------------------- */
 #closeAbout {
   position: sticky;
   top: var(--spacing-md);
@@ -165,10 +192,6 @@ a {
   text-decoration: underline;
 }
 
-
-/* ----------------------------------------
-   OVERLAY CONTENT
-   ---------------------------------------- */
 #contactInfo {
   font-size: var(--font-size-large);
   line-height: 1.3;
@@ -176,7 +199,6 @@ a {
 }
 
 #copyrightInfo {
-  font-size: var(--font-size-body);
   margin-bottom: var(--spacing-xl);
 }
 
@@ -193,77 +215,39 @@ a {
   text-decoration: underline;
 }
 
-/* Smooth expand / collapse for Info and CV panels */
-#aboutContent,
-#cvContent {
+.contact-link:hover,
+.inline-link:hover {
+  text-decoration: underline;
+}
+
+
+/* ----------------------------------------
+   PANELS (Info, CV, Freebies)
+   Smooth expand / collapse via the grid-rows trick:
+   .panel-inner must have min-height: 0 and overflow: hidden.
+   ---------------------------------------- */
+.panel {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.35s ease;
   overflow: hidden;
-  font-size: var(--font-size-body);
-  line-height: 1.6;
-  margin-top: 0;
+  transition: grid-template-rows 0.35s ease;
 }
+
+.panel.is-open {
+  grid-template-rows: 1fr;
+}
+
+.panel-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+#aboutContent { line-height: 1.6; }
+#cvContent    { line-height: 1.3; }
 
 #aboutContent.is-open,
 #cvContent.is-open {
-  grid-template-rows: 1fr;
   margin-top: var(--spacing-sm);
-}
-
-/* Inner wrapper required for grid-row height trick */
-#aboutContent .panel-inner,
-#cvContent .panel-inner {
-  overflow: hidden;
-  min-height: 0;
-}
-
-/* ----------------------------------------
-   CV
-   ---------------------------------------- */
-
-#cvContent {
-  font-size: var(--font-size-body);
-  line-height: 1.3;
-}
-
-#cvContent .panel-inner {
-  overflow: hidden;
-}
-
-.cv-section {
-  display: grid;
-  grid-template-columns: 22% 78%;
-  margin-bottom: var(--spacing-lg);
-}
-
-.cv-section-title {
-  grid-column: 1;
-}
-
-.cv-items {
-  grid-column: 2;
-}
-
-.cv-item {
-  display: grid;
-  grid-template-columns: 24% 76%;
-}
-
-.cv-year {
-  grid-column: 1;
-}
-
-.cv-description {
-  grid-column: 2;
-}
-
-.cv-section-single {
-  grid-template-columns: 22% 78%;
-}
-
-.cv-section-single .cv-description {
-  grid-column: 2;
 }
 
 #aboutImage {
@@ -277,10 +261,26 @@ a {
   display: block;
 }
 
-.contact-link:hover,
-.inline-link:hover {
-  text-decoration: underline;
+
+/* ----------------------------------------
+   CV
+   ---------------------------------------- */
+.cv-section {
+  display: grid;
+  grid-template-columns: 22% 78%;
+  margin-bottom: var(--spacing-lg);
 }
+
+.cv-section-title { grid-column: 1; }
+.cv-items         { grid-column: 2; }
+
+.cv-item {
+  display: grid;
+  grid-template-columns: 24% 76%;
+}
+
+.cv-year        { grid-column: 1; }
+.cv-description { grid-column: 2; }
 
 
 /* ----------------------------------------
@@ -334,7 +334,6 @@ a {
   line-height: 1.35;
 }
 
-/* Dot indicators */
 .project .dot-track {
   position: absolute;
   bottom: var(--spacing-md);
@@ -359,18 +358,299 @@ a {
 }
 
 
+/* ============================================================
+   FREEBIES
+   ============================================================ */
+
+/* Panel: same expand/collapse as Info & CV, plus a fade and top spacing */
+#freebiesContent {
+  opacity: 0;
+  transition:
+    grid-template-rows 0.35s ease,
+    opacity 0.3s ease;
+}
+
+#freebiesContent.is-open {
+  opacity: 1;
+}
+
+#freebiesContent .panel-inner {
+  transition: padding-top 0.35s ease;
+}
+
+#freebiesContent.is-open .panel-inner {
+  padding-top: 2rem;
+}
+
+.freebies-intro {
+  max-width: 42rem;
+  margin-bottom: 1.5rem;
+}
+
+
 /* ----------------------------------------
-   MOBILE
+   FREEBIES — LICENSE
    ---------------------------------------- */
+.freebies-license {
+  position: relative;
+  z-index: 100;       /* stays above all typeface blocks (see script.js) */
+  width: 100%;
+  max-width: 42rem;
+  margin-bottom: 2.5rem;
+}
+
+.license-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.license-toggle:hover > span:first-child,
+.license-toggle:focus-visible > span:first-child {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.license-icon {
+  font-size: 1.1em;
+  line-height: 1;
+}
+
+/* Dropdown animation */
+#licenseContent {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.3s ease,
+    opacity 0.25s ease;
+}
+
+#licenseContent.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.license-inner {
+  min-height: 0;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+#licenseContent.is-open .license-inner {
+  padding-top: 1.25rem;
+}
+
+.license-inner p {
+  margin-bottom: 0.8rem;
+}
+
+.license-inner p:last-child {
+  margin-bottom: 0;
+}
+
+.license-inner a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+/* Intro and closing lines use the normal website body text */
+.license-inner .license-intro {
+  margin-bottom: 1.5rem;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height);
+}
+
+.license-term {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  column-gap: 1rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid currentColor;
+}
+
+.license-ending {
+  margin-top: 1.5rem;
+  padding-top: 0.7rem;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height);
+}
+
+
+/* ----------------------------------------
+   FREEBIES — TYPEFACE BLOCKS
+   Text colour is inherited by everything inside a block,
+   so inverting the block on hover only needs these two lines.
+   ---------------------------------------- */
+.freebie-item {
+  position: relative;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  color: var(--color-bg);
+  background: transparent; /* lets a neighbour's overhanging glyphs show through */
+  transition:
+    color 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.freebie-item:hover {
+  color: var(--color-white);
+  background-color: var(--color-bg);
+}
+
+
+/* ----------------------------------------
+   FREEBIES — SPECIMENS
+   ---------------------------------------- */
+.freebie-specimen {
+  /* Tune per typeface with --specimen-size / -x / -y on .specimen-* below */
+  --specimen-size: clamp(10rem, 25vw, 22rem);
+  --specimen-pad-top: 0.1em;
+  --specimen-pad-bottom: 0.1em;
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  height: clamp(16rem, 28vw, 24rem);
+  margin-bottom: 1rem;
+  font-size: var(--specimen-size);
+  line-height: 1.1;
+  text-align: center;
+  transform: translate(var(--specimen-x, 0px), var(--specimen-y, 0px));
+}
+
+/* The editable text: one line, scrolls sideways instead of resizing the block.
+   overflow-y has to be hidden when overflow-x scrolls, so the box gets extra
+   room above and below (padding) that is cancelled out by a negative margin:
+   glyphs are never cut off, and the layout does not move.
+   Per typeface, change --specimen-pad-top / --specimen-pad-bottom if needed. */
+.specimen-text {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 1ch;     /* keeps an emptied field clickable */
+  max-width: 100%;
+  padding: var(--specimen-pad-top) 0 var(--specimen-pad-bottom);
+  margin: calc(-1 * var(--specimen-pad-top)) 0 calc(-1 * var(--specimen-pad-bottom));
+  white-space: pre;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  outline: none;
+  caret-color: currentColor;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.specimen-text::-webkit-scrollbar {
+  display: none;
+}
+
+.specimen-text::selection {
+  background: transparent;
+}
+
+/* Per-typeface settings */
+.specimen-space {
+  font-family: 'SpaceScriptRounded', sans-serif;
+  --specimen-x: -15px;
+  --specimen-y: -15px;
+}
+
+.specimen-twist {
+  font-family: 'TwistSans', sans-serif;
+  --specimen-x: -20px;
+  --specimen-y: -12px;
+}
+
+.specimen-whip {
+  font-family: 'WhipCream', sans-serif;
+  --specimen-size: clamp(12rem, 30vw, 26rem);
+  --specimen-x: -10px;
+  --specimen-y: -20px;
+}
+
+.specimen-hidden {
+  font-family: 'HiddenInPlainTouch', sans-serif;
+  --specimen-x: -10px;
+  --specimen-y: -70px;
+  --specimen-pad-bottom: 0.8em; /* this typeface hangs far below its line box */
+}
+
+/* Space as Script mixes both weights: JS wraps every character in a span */
+.space-mixed-text {
+  width: 100%;
+}
+
+.space-character-regular {
+  font-family: 'SpaceScriptRegular', sans-serif;
+}
+
+.space-character-rounded {
+  font-family: 'SpaceScriptRounded', sans-serif;
+}
+
+
+/* ----------------------------------------
+   FREEBIES — NAME, DOWNLOADS, INFO TOOLTIP
+   ---------------------------------------- */
+.freebie-info {
+  position: relative; /* the tooltip is positioned against this row */
+  z-index: 1;         /* stays above a neighbouring specimen that is nudged
+                         over it with --specimen-y, so Info stays hoverable */
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.freebie-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.freebie-downloads a {
+  border-bottom: 1px solid currentColor;
+  transition: opacity 0.2s ease;
+}
+
+.freebie-downloads a:hover {
+  opacity: 0.55;
+}
+
+/* .freebie-tooltip itself stays unpositioned on purpose */
+.freebie-tooltip-text {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 0.75rem);
+  color: var(--color-tooltip);
+  line-height: 1.2;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.freebie-tooltip:hover .freebie-tooltip-text,
+.freebie-tooltip:focus-within .freebie-tooltip-text {
+  opacity: 1;
+  visibility: visible;
+}
+
+
+/* ============================================================
+   MOBILE
+   ============================================================ */
 @media (max-width: 768px) {
 
-  html, body {
-    cursor: auto;
-    overflow: hidden;
-    height: 100%;
-  }
-
-  button, a {
+  * {
     cursor: auto;
   }
 
@@ -378,10 +658,10 @@ a {
     display: none;
   }
 
+  /* Layout: single column, snap-scrolling */
   .columns {
     flex-direction: column;
     width: 100%;
-    height: 100%;
     height: -webkit-fill-available;
     overflow-y: scroll;
     overflow-x: hidden;
@@ -399,19 +679,22 @@ a {
 
   .project {
     width: 100%;
-    height: 100vh;
     height: -webkit-fill-available;
-    scroll-snap-align: start;
     flex-shrink: 0;
-    position: relative;
+  }
+
+  .project img {
+    position: absolute;
+    top: 0;
+    left: 0;
   }
 
   .project .description {
     max-width: 85%;
-    font-size: 15px;
     line-height: 1.4;
   }
 
+  /* Overlay */
   #aboutOverlay {
     width: 100%;
   }
@@ -425,77 +708,60 @@ a {
     font-size: 24px;
   }
 
-  #announcement {
-    font-size: 40px;
-  }
-
-  .project img {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-    .cv-section {
+  /* CV */
+  .cv-section {
     grid-template-columns: 25% 75%;
-    margin-bottom: var(--spacing-lg);
   }
 
   .cv-item {
     grid-template-columns: 30% 70%;
   }
 
+  /* Freebies */
+  #freebiesContent.is-open .panel-inner {
+    padding-top: 1rem;
+  }
+
+  .freebies-intro {
+    margin-bottom: 1.25rem;
+  }
+
+  .freebies-license {
+    margin-bottom: 2rem;
+  }
+
+  .license-term {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+  }
+
+  .freebie-item {
+    padding: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .freebie-specimen {
+    --specimen-size: clamp(7rem, 30vw, 14rem);
+  }
+
+  .freebie-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
 }
 
 
 /* ----------------------------------------
-   SPACE AS SCRIPT DOWNLOAD
+   REDUCED MOTION
    ---------------------------------------- */
-
-/* @font-face {
-  font-family: 'SpaceasScript';
-  src: url('SpaceasScript-Rounded.otf') format('opentype');
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  #freebiesContent .panel-inner,
+  #licenseContent,
+  .freebie-item,
+  .freebie-downloads a,
+  .freebie-tooltip-text {
+    transition: none;
+  }
 }
-
-@font-face {
-  font-family: 'SpaceasScriptRegular';
-  src: url('SpaceasScript-Regular.otf') format('opentype');
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
-
-#announcement {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 500;
-  text-align: center;
-  font-family: 'SpaceasScript', sans-serif;
-  font-size: 60px;
-  line-height: 0.9;
-  color: var(--color-white);
-  mix-blend-mode: difference;
-  pointer-events: none;
-}
-
-#regular-word {
-  font-family: 'SpaceasScriptRegular', sans-serif;
-}
-
-#announcement a {
-  color: inherit;
-  text-decoration: none;
-  pointer-events: all;
-  cursor: none;
-}
-
-#announcement a:hover {
-  text-decoration: underline;
-} */

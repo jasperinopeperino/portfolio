@@ -17,10 +17,10 @@
   <button id="aboutButton" aria-label="Open info menu">Info</button>
 
   <!-- Info overlay -->
-  <aside id="aboutOverlay" aria-hidden="true">
+  <aside id="aboutOverlay" aria-label="Info menu" inert>
 
     <div class="overlay-inner">
-  <button id="closeAbout">Close</button>
+  <button id="closeAbout" type="button">Close</button>
 
       <!-- Contact -->
       <div id="contactInfo">
@@ -36,14 +36,14 @@
         KVK 83155538
       </div>
 
-      <!-- Menu links -->
       <nav id="menuLinks">
-        <button id="aboutLink">Info</button>
-        <button id="cvLink">CV</button>
+        <button id="aboutLink" type="button" aria-expanded="false" aria-controls="aboutContent">Info</button>
+        <button id="cvLink" type="button" aria-expanded="false" aria-controls="cvContent">CV</button>
+        <button id="freebiesLink" type="button" aria-expanded="false" aria-controls="freebiesContent">Freebies</button>
       </nav>
 
       <!-- Info content -->
-      <div id="aboutContent" aria-hidden="true">
+      <div id="aboutContent" class="panel" inert>
         <div class="panel-inner">
           <p>
             Hi there! I’m Jasper, a graphic designer and type geek based in The Hague, the Netherlands. I’m interested in the everyday and the spaces we move through, especially the details that often go unnoticed.
@@ -55,13 +55,13 @@
           </p>
 
           <div id="aboutImage">
-            <img src="/Mijnhoofdje.jpeg" alt="Portrait of Jasper Naus" />
+            <img src="Mijnhoofdje.jpeg" alt="Portrait of Jasper Naus" />
           </div>
         </div><!-- /.panel-inner -->
       </div>
 
       <!-- CV content -->
-<div id="cvContent" aria-hidden="true">
+<div id="cvContent" class="panel" inert>
   <div class="panel-inner">
 
     <!-- EXPERIENCE -->
@@ -237,7 +237,7 @@
 
 
     <!-- SKILLS -->
-    <div class="cv-section cv-section-single">
+    <div class="cv-section">
       <div class="cv-section-title">Skills</div>
 
       <div class="cv-description">
@@ -250,7 +250,7 @@
 
 
     <!-- INTERESTS -->
-    <div class="cv-section cv-section-single">
+    <div class="cv-section">
       <div class="cv-section-title">Interests</div>
 
       <div class="cv-description">
@@ -260,13 +260,231 @@
 
 
     <!-- LANGUAGES -->
-    <div class="cv-section cv-section-single">
+    <div class="cv-section">
       <div class="cv-section-title">Languages</div>
 
       <div class="cv-description">
         Dutch (native), English (fluent)
       </div>
     </div>
+
+  </div>
+</div>
+
+<!-- FREEBIES CONTENT -->
+<div id="freebiesContent" class="panel" inert>
+  <div class="panel-inner">
+
+    <!-- INTRO -->
+    <div class="freebies-intro">
+      <p>
+        A few typefaces I've worked on over the years, which are still works in progress. Rather than letting them collect dust on my computer, I thought I'd share them here. Maybe you'll find use for one.
+      </p>
+    </div>
+
+    <!-- LICENSE -->
+    <div class="freebies-license">
+      <button
+        id="licenseToggle"
+        class="license-toggle"
+        aria-expanded="false"
+        aria-controls="licenseContent"
+      >
+        <span>License</span>
+        <span id="licenseIcon" class="license-icon" aria-hidden="true">+</span>
+      </button>
+
+      <div id="licenseContent" inert>
+        <div class="license-inner">
+
+          <p class="license-intro">
+            By downloading or using any typeface released through this website,
+            you agree to the following terms:
+          </p>
+
+          <div class="license-term">
+            <div class="license-label">Credit</div>
+            <div class="license-description">
+              Please credit Jasper Naus as the typeface designer.
+            </div>
+          </div>
+
+          <div class="license-term">
+            <div class="license-label">Free use</div>
+            <div class="license-description">
+              You may use the typefaces in personal and commercial projects,
+              provided they are used in good faith.
+            </div>
+          </div>
+
+          <div class="license-term">
+            <div class="license-label">No resale</div>
+            <div class="license-description">
+              You may not sell the font files or include them in paid font
+              bundles or products for sale.
+            </div>
+          </div>
+
+          <div class="license-term">
+            <div class="license-label">No redistribution</div>
+            <div class="license-description">
+              You may not modify, re-upload, or redistribute the font files as your own.
+            </div>
+          </div>
+
+          <div class="license-term">
+            <div class="license-label">Responsible use</div>
+            <div class="license-description">
+              You may not use the typefaces for hateful, exploitative,
+              or illegal purposes.
+            </div>
+          </div>
+
+          <div class="license-term">
+            <div class="license-label">Work in progress</div>
+            <div class="license-description">
+              Some typefaces may be experimental or unfinished and may change over time.
+            </div>
+          </div>
+
+          <div class="license-term">
+            <div class="license-label">Disclaimer</div>
+            <div class="license-description">
+              The typefaces are provided as-is. Jasper Naus accepts no
+              responsibility for damages resulting from their use.
+            </div>
+          </div>
+
+          <div class="license-ending">
+            <p>
+              Questions?
+              <a href="mailto:jaspernaus@gmail.com">Get in touch.</a>
+            </p>
+            <p>
+              Most importantly, have fun!<br>
+              Jasper
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+<!-- SPACE AS SCRIPT -->
+<div class="freebie-item">
+  <div class="freebie-specimen specimen-space">
+    <div class="specimen-text space-mixed-text" contenteditable="true" spellcheck="false" role="textbox" aria-label="Try Space as Script">Aa</div>
+  </div>
+
+  <div class="freebie-info">
+    <div class="freebie-name">Space as Script</div>
+
+    <div class="freebie-downloads">
+      <span class="freebie-tooltip">
+        <button
+          class="freebie-info-button"
+          type="button"
+          aria-label="Info about Space as Script"
+          aria-describedby="spaceDescription"
+        >Info</button>
+
+        <span class="freebie-tooltip-text" id="spaceDescription" role="tooltip">
+          One of the things that stuck around from making my graduation
+          project. At the time, the project was called Space as Script,
+          exploring the idea that space and people are constantly shaping
+          each other: how we move, behave, and position ourselves.
+        </span>
+      </span>
+
+      <a href="Freebies/SpaceasScript-Regular.otf" download>Regular ↓</a>
+      <a href="Freebies/SpaceasScript-Rounded.otf" download>Rounded ↓</a>
+    </div>
+  </div>
+</div>
+
+<!-- TWIST SANS -->
+<div class="freebie-item">
+  <div class="freebie-specimen specimen-twist">
+    <div class="specimen-text" contenteditable="true" spellcheck="false" role="textbox" aria-label="Try Twist Sans">Aa</div>
+  </div>
+
+  <div class="freebie-info">
+    <div class="freebie-name">Twist Sans</div>
+
+    <div class="freebie-downloads">
+      <span class="freebie-tooltip">
+        <button
+          class="freebie-info-button"
+          type="button"
+          aria-label="Info about Twist Sans"
+          aria-describedby="twistDescription"
+        >Info</button>
+
+        <span class="freebie-tooltip-text" id="twistDescription" role="tooltip">
+          A typeface inspired by the iconic dance; every character dances to its own rhythm. One weight, two variables. Guided by Peter Verheul.
+        </span>
+      </span>
+
+      <a href="Freebies/TwistSans_Regular.otf" download>Download ↓</a>
+    </div>
+  </div>
+</div>
+
+<!-- WHIP CREAM -->
+<div class="freebie-item">
+  <div class="freebie-specimen specimen-whip">
+    <div class="specimen-text" contenteditable="true" spellcheck="false" role="textbox" aria-label="Try Whip Cream">aaA</div>
+  </div>
+
+  <div class="freebie-info">
+    <div class="freebie-name">Whip Cream</div>
+
+    <div class="freebie-downloads">
+      <span class="freebie-tooltip">
+        <button
+          class="freebie-info-button"
+          type="button"
+          aria-label="Info about Whip Cream"
+          aria-describedby="whipDescription"
+        >Info</button>
+
+        <span class="freebie-tooltip-text" id="whipDescription" role="tooltip">
+          A (very) WIP typeface I made during Letterstudio inspired by whip cream (or anything fluffy for that matter☁️🐑🍦). Display led by Peter Verheul and Typographical Ornaments led by Marina Chaccur.
+        </span>
+      </span>
+
+      <a href="Freebies/WhipCream-Regular.otf" download>Download ↓</a>
+    </div>
+  </div>
+</div>
+
+<!-- HIDDEN IN PLAIN TOUCH -->
+<div class="freebie-item">
+  <div class="freebie-specimen specimen-hidden">
+    <div class="specimen-text" contenteditable="true" spellcheck="false" role="textbox" aria-label="Try Hidden In Plain Touch">AA</div>
+  </div>
+
+  <div class="freebie-info">
+    <div class="freebie-name">Hidden In Plain Touch</div>
+
+    <div class="freebie-downloads">
+      <span class="freebie-tooltip">
+        <button
+          class="freebie-info-button"
+          type="button"
+          aria-label="Info about Hidden In Plain Touch"
+          aria-describedby="hiddenDescription"
+        >Info</button>
+
+        <span class="freebie-tooltip-text" id="hiddenDescription" role="tooltip">
+          Every surface carries a history—scratches, imprints, and reliefs that often go unnoticed. Tracing reveals what’s always been there, hidden in plain touch.
+        </span>
+      </span>
+
+      <a href="Freebies/HiddenInPlainTouch-Regular.otf" download>Download ↓</a>
+    </div>
+  </div>
+</div>
 
   </div>
 </div>
@@ -374,15 +592,6 @@
     </div>
 
   </main>
-  
-  /* ----------------------------------------
-   SPACE AS SCRIPT DOWNLOAD
-   ---------------------------------------- */
-  <div id="announcement">
-    <span>SPACE AS SCRIPT.</span><br>
-    <a href="SpaceasScript-Rounded.otf" download>ROUNDED</a> & <a href="SpaceasScript-Regular.otf" download id="regular-word">REGULAR</a><br>
-    <span>Download for free!
-  </div>
 
   <script src="script.js"></script>
 </body>
