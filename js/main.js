@@ -330,6 +330,7 @@ class Column {
     this.anim = null;
     this.pos += px;
     this.base = Math.round(this.pos / this.H) * this.H;
+    this.dirty = true;       // opnieuw tekenen bij de volgende frame
   }
 
   // Naar een project, via de kortste weg rond de band
