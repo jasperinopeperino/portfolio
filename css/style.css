@@ -1,0 +1,939 @@
+/* ============================================================
+   JASPER NAUS — PORTFOLIO 2026 (v2)
+   css/style.css
+
+   Inhoud
+   01  Fonts
+   02  Variabelen (kleuren, maten, easing)  ← hier begin je met tweaken
+   03  Basis
+   04  Intro
+   05  Cursor
+   06  Top bar + woordmerk
+   07  Kolommen + projecten
+   08  Overlay (Info)
+   09  Info: contact, menu, panels, about, CV
+   11  Freebies + type tester
+   12  Mobiel
+   13  Reduced motion
+   ============================================================ */
+
+
+/* ---------- 01 FONTS ---------- */
+/* De typefaces uit Freebies worden automatisch geladen via js/main.js */
+@font-face {
+  font-family: 'MoriGothic';
+  src: url('../Work/MoriGothic-Regular.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+
+/* ---------- 02 VARIABELEN ---------- */
+:root {
+  --font-main: 'MoriGothic', 'Helvetica Neue', Arial, sans-serif;
+
+  --black:  #000;
+  --white:  #fff;
+  --accent: #adff2f;            /* greenyellow: cursor, selectie, details */
+  --dim:    0.55;               /* opacity voor secundaire tekst */
+
+  --fs-body:  15px;
+  --fs-small: 12px;
+  --fs-large: 33px;
+  --lh:       1.3;
+
+  --pad:    1.5rem;             /* afstand tot de rand van het scherm */
+  --gap:    1rem;
+
+  --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.18, 1);
+  --t-overlay:   0.8s;
+}
+
+
+/* ---------- 03 BASIS ---------- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--font-main);
+  font-size: var(--fs-body);
+  line-height: var(--lh);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+button, input {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+button { cursor: pointer; }
+
+a { color: inherit; text-decoration: none; }
+
+ul, ol { list-style: none; }
+
+h1, h2, h3 { font-weight: normal; font-size: inherit; }
+
+img, video { display: block; max-width: 100%; }
+
+::selection { background: var(--accent); color: var(--black); }
+
+:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.link { transition: opacity 0.2s ease; }
+.link:hover { opacity: var(--dim); }
+.link-underline {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+/* Op apparaten met een muis vervangt de custom cursor de systeemcursor */
+@media (hover: hover) and (pointer: fine) {
+  html.has-cursor,
+  html.has-cursor * { cursor: none !important; }
+}
+
+.noscript { padding: var(--pad); }
+
+
+/* ---------- 04 INTRO ---------- */
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: var(--black);
+  color: var(--white);
+  pointer-events: none;
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 0.9s var(--ease-in-out);
+}
+
+html:not(.play-intro) #intro { display: none; }
+
+#intro.is-done { clip-path: inset(0 0 100% 0); }
+
+.intro-word {
+  font-size: clamp(2.5rem, 9vw, 9rem);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.intro-word span {
+  display: inline-block;
+  white-space: pre;
+}
+
+
+/* ---------- 05 CURSOR ---------- */
+#cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 300;
+  pointer-events: none;
+  display: none;
+  will-change: transform;
+}
+
+html.has-cursor #cursor { display: block; }
+
+.cursor-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 14px;
+  height: 14px;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--black);
+  font-size: var(--fs-small);
+  line-height: 1;
+  white-space: nowrap;
+  transform: translate(-50%, -50%) scale(var(--cursor-scale, 1));
+  transition:
+    transform 0.25s var(--ease-out),
+    height 0.25s var(--ease-out),
+    min-width 0.25s var(--ease-out),
+    padding 0.25s var(--ease-out),
+    border-radius 0.25s var(--ease-out),
+    opacity 0.2s ease;
+}
+
+#cursor[data-state="link"]  .cursor-label { --cursor-scale: 1.9; }
+#cursor[data-state="press"] .cursor-label { --cursor-scale: 0.6; }
+#cursor[data-state="hidden"] .cursor-label { --cursor-scale: 0; }
+
+/* Met tekst erin (bijv. 2/4) wordt het een pilletje */
+#cursor.has-label .cursor-label {
+  height: 1.9em;
+  min-width: 1.9em;
+  padding: 0 0.7em;
+}
+
+/* Boven bewerkbare tekst: een knipperende tekstcursor */
+#cursor[data-state="text"] .cursor-label {
+  min-width: 3px;
+  width: 3px;
+  height: 2.2em;
+  border-radius: 1px;
+  animation: caret-blink 1s steps(2, start) infinite;
+}
+
+@keyframes caret-blink { to { opacity: 0.25; } }
+
+
+/* ---------- 06 TOP BAR + WOORDMERK ---------- */
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  padding: var(--pad);
+  color: var(--white);
+  mix-blend-mode: difference;
+  pointer-events: none;
+}
+
+.topbar > * { pointer-events: auto; }
+
+.topbar-button {
+  justify-self: start;
+  padding: 0.2em 0;
+  position: relative;
+}
+
+/* Onderstreping die van links inschuift */
+.topbar-button::after,
+.menu-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.05em;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s var(--ease-out);
+}
+
+.topbar-button:hover::after,
+.menu-link:hover::after,
+.menu-link[aria-expanded="true"]::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Overlay open: de knop aan die kant verdwijnt */
+html.info-open #infoButton {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.topbar-button { transition: opacity 0.4s ease; }
+
+
+/* ---------- 07 KOLOMMEN + PROJECTEN ---------- */
+.columns {
+  display: flex;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.column {
+  position: relative;
+  flex: 1 1 50%;
+  overflow: hidden;
+  touch-action: pan-x;     /* verticaal scrollen doet js/main.js */
+  transition:
+    transform 1.2s var(--ease-out),
+    opacity 1.2s var(--ease-out),
+    filter 0.6s ease;
+}
+
+/* Binnenkomen na de intro: links van onder, rechts van boven */
+html.play-intro:not(.is-ready) #columnLeft  { transform: translateY(12%); opacity: 0; }
+html.play-intro:not(.is-ready) #columnRight { transform: translateY(-12%); opacity: 0; }
+
+/* Overlay open: de kolom ernaast dimt een beetje */
+html.info-open #columnRight { filter: brightness(0.55); }
+
+.project {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  will-change: transform;
+  user-select: none;
+  -webkit-user-select: none;
+  background: #111;
+}
+
+/* --- Beelden in een project (stapel; alleen de actieve is zichtbaar) --- */
+.media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  -webkit-user-drag: none;
+}
+
+.media.is-current { opacity: 1; z-index: 2; }
+.media.is-leaving { opacity: 1; z-index: 1; }
+
+/* Nieuw beeld veegt erin vanaf de kant waar je heen gaat */
+.media.is-entering {
+  animation: media-wipe 0.75s var(--ease-in-out) both;
+}
+
+@keyframes media-wipe {
+  from { clip-path: inset(0 0 0 100%); transform: scale(1.08); }
+  to   { clip-path: inset(0 0 0 0);    transform: scale(1); }
+}
+
+.media.is-entering.from-left { animation-name: media-wipe-left; }
+
+@keyframes media-wipe-left {
+  from { clip-path: inset(0 100% 0 0); transform: scale(1.08); }
+  to   { clip-path: inset(0 0 0 0);    transform: scale(1); }
+}
+
+/* --- Bijschrift --- */
+.caption {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: var(--pad);
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--gap);
+  color: var(--white);
+  mix-blend-mode: difference;
+  pointer-events: none;
+}
+
+.caption-text { max-width: min(34em, 75%); }
+
+.caption-title {
+  display: flex;
+  gap: 0.6em;
+  overflow: hidden;
+}
+
+/* Letters schuiven omhoog als een project in beeld komt */
+.caption-title .ch {
+  display: inline-block;
+  white-space: pre;
+  transform: translateY(110%);
+  transition: transform 0.7s var(--ease-out);
+  transition-delay: calc(var(--i) * 16ms);
+}
+
+.project.is-active .caption-title .ch { transform: translateY(0); }
+
+.caption-meta {
+  opacity: var(--dim);
+  transition: opacity 0.5s ease 0.15s;
+}
+
+.project:not(.is-active) .caption-meta { opacity: 0; transition-delay: 0s; }
+
+/* Beschrijving klapt open bij hover (op mobiel altijd zichtbaar) */
+.caption-desc {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.55s var(--ease-out),
+    opacity 0.4s ease;
+}
+
+.caption-desc > div { min-height: 0; overflow: hidden; }
+.caption-desc p { padding-top: 0.6em; }
+
+.project:hover .caption-desc {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+
+/* ---------- 08 OVERLAYS ---------- */
+.overlay {
+  position: fixed;
+  top: 0;
+  z-index: 60;
+  width: 50vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--white);
+  color: var(--black);
+  scrollbar-width: none;
+  transition:
+    transform var(--t-overlay) var(--ease-in-out),
+    width var(--t-overlay) var(--ease-in-out);
+}
+
+.overlay::-webkit-scrollbar { display: none; }
+
+.overlay-left  { left: 0;  transform: translateX(-101%); }
+.overlay-right { right: 0; transform: translateX(101%); }
+
+.overlay.is-open { transform: translateX(0); }
+
+/* Freebies open: de Info-overlay wordt schermbreed */
+.overlay.is-wide { width: 100vw; }
+
+.overlay-inner {
+  position: relative;
+  min-height: 100%;
+  padding: var(--pad);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Close: zwart pilletje dat altijd rechtsboven blijft staan */
+.overlay-close {
+  position: sticky;
+  top: 1rem;
+  z-index: 20;
+  align-self: flex-end;
+  margin-top: -0.5rem;
+  height: 0;                 /* neemt geen ruimte in, zweeft boven de inhoud */
+  overflow: visible;
+}
+
+.overlay-close span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.35em 0.95em;
+  border-radius: 999px;
+  background: var(--black);
+  color: var(--white);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.overlay-close span::after {
+  content: '\00D7';
+  display: inline-block;
+  font-size: 1.15em;
+  line-height: 1;
+  transition: transform 0.45s var(--ease-out);
+}
+
+.overlay-close:hover span {
+  background: var(--accent);
+  color: var(--black);
+}
+
+.overlay-close:hover span::after { transform: rotate(90deg); }
+
+/* Contact en menu schuiven subtiel mee bij openen */
+.overlay .contact,
+.overlay .menu {
+  opacity: 0;
+  transform: translateY(1.5rem);
+  transition: opacity 0.6s ease, transform 0.9s var(--ease-out);
+}
+
+.overlay.is-open .contact,
+.overlay.is-open .menu {
+  opacity: 1;
+  transform: none;
+}
+
+.overlay.is-open .contact { transition-delay: 0.25s; }
+.overlay.is-open .menu    { transition-delay: 0.33s; }
+
+
+/* ---------- 09 INFO ---------- */
+.contact {
+  font-size: var(--fs-large);
+  line-height: 1.2;
+  margin-bottom: 2rem;
+}
+
+.contact p + p { margin-top: 1em; }
+
+.contact-statement { max-width: 18em; }
+
+.contact-meta {
+  font-size: var(--fs-body);
+  line-height: var(--lh);
+}
+
+#clock { font-variant-numeric: tabular-nums; }
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-size: var(--fs-large);
+  line-height: 1.35;
+  margin-bottom: 0.5rem;
+}
+
+.menu-link { position: relative; }
+
+.menu-count {
+  font-size: var(--fs-small);
+  vertical-align: super;
+  opacity: var(--dim);
+}
+
+/* Panels klappen soepel open met de grid-rows truc,
+   en de inhoud schuift er regel voor regel in (.stagger) */
+.panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.85s var(--ease-in-out);
+}
+
+.panel.is-open { grid-template-rows: 1fr; }
+
+.panel-inner {
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+  transition: padding 0.85s var(--ease-in-out);
+}
+
+.panel.is-open .panel-inner { padding: 1rem 0 2rem; }
+
+.stagger > * {
+  opacity: 0;
+  transform: translateY(1.25rem);
+  transition: opacity 0.3s ease, transform 0.4s ease;
+}
+
+.panel.is-open .stagger > * {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.7s ease, transform 1s var(--ease-out);
+  transition-delay: calc(0.12s + min(var(--i, 0), 10) * 0.055s);
+}
+
+/* About */
+.about { line-height: 1.55; }
+.about p { max-width: 38em; }
+.about p + p { margin-top: 1em; }
+
+.focus {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 1.75rem 0;
+}
+
+.focus dt { width: 100%; opacity: var(--dim); margin-bottom: 0.2rem; }
+
+.focus dd {
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0.1em 0.75em;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.focus dd:hover { background: var(--black); color: var(--white); }
+
+.about-image img { width: 100%; height: auto; }
+
+/* CV */
+.cv-section {
+  display: grid;
+  grid-template-columns: 22% 1fr;
+  gap: 0 var(--gap);
+  padding: 0 0 1.4rem;
+}
+
+.cv-section ul li {
+  display: grid;
+  grid-template-columns: 5.5em 1fr;
+  gap: var(--gap);
+}
+
+.cv-section ul li span:first-child { font-variant-numeric: tabular-nums; }
+
+.cv-section ul li:hover { background: var(--accent); }
+
+
+/* ---------- 11 FREEBIES + TYPE TESTER ---------- */
+.freebies-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--pad);
+  align-items: end;
+  margin-bottom: 1.5rem;
+}
+
+.freebies-intro { max-width: 38em; }
+
+/* License */
+.license { margin-bottom: 2.5rem; max-width: 42rem; }
+
+.license-toggle { display: inline-flex; gap: 0.5rem; align-items: baseline; }
+.license-toggle:hover span:first-child { text-decoration: underline; text-underline-offset: 0.2em; }
+.license-icon { display: inline-block; transition: transform 0.4s var(--ease-out); }
+.license-toggle[aria-expanded="true"] .license-icon { transform: rotate(45deg); }
+
+.license-content {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.5s var(--ease-out), opacity 0.3s ease;
+}
+
+.license-content.is-open { grid-template-rows: 1fr; opacity: 1; }
+
+.license-inner { min-height: 0; overflow: hidden; }
+.license-content.is-open .license-inner { padding-top: 1rem; }
+
+.license-intro { margin-bottom: 1rem; }
+
+.license dl > div {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr;
+  gap: var(--gap);
+  padding: 0.55rem 0;
+  border-top: 1px solid currentColor;
+  font-size: var(--fs-small);
+  line-height: 1.45;
+}
+
+.license-ending { margin-top: 1rem; }
+
+/* --- Tester --- */
+.tester {
+  --fg: var(--black);
+  --bg: var(--white);
+  --size: 160px;      /* deze drie worden gezet door de sliders */
+  --track: 0em;
+  --leading: 1.1;
+
+  position: relative;
+  margin: 0 calc(-1 * var(--pad));
+  padding: 1rem var(--pad) 1.25rem;
+  border-top: 1px solid var(--black);
+  background: var(--bg);
+  color: var(--fg);
+  transition: background-color 0.45s ease, color 0.45s ease;
+}
+
+.tester.is-inverted { --fg: var(--white); --bg: var(--black); }
+
+.tester + .tester { margin-top: 3.5rem; }
+
+/* Freebies loopt van rand tot rand, zodat een geïnverteerde tester
+   het hele scherm breed zwart wordt */
+#freebiesPanel { margin-inline: calc(-1 * var(--pad)); }
+#freebiesPanel .panel-inner { padding-inline: var(--pad); }
+
+.tester-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem var(--gap);
+}
+
+.tester-name {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75em;
+}
+
+.tester-title { font-size: var(--fs-large); line-height: 1.2; }
+
+.tester-meta { opacity: var(--dim); font-size: var(--fs-small); }
+
+.tester-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 1rem;
+}
+
+.tester-download {
+  border-bottom: 1px solid currentColor;
+  transition: opacity 0.2s ease;
+}
+
+.tester-download:hover { opacity: var(--dim); }
+
+.tester-about {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.5s var(--ease-out), opacity 0.3s ease;
+}
+
+.tester-about > div { min-height: 0; overflow: hidden; }
+.tester-about p { max-width: 40em; padding-top: 0.75rem; }
+.tester.show-about .tester-about { grid-template-rows: 1fr; opacity: 1; }
+
+/* Het speelveld */
+.tester-stage {
+  position: relative;
+  padding: 2.5rem 0 5rem;     /* lucht tussen de letters en de instellingen */
+  min-height: 1.2em;
+}
+
+.specimen {
+  --nudge: 0em;
+
+  padding-bottom: 0.12em;   /* ruimte voor descenders */
+  font-size: var(--size);
+  letter-spacing: var(--track);
+  line-height: var(--leading);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  outline: none;
+  caret-color: var(--accent);
+  min-height: calc(var(--size) * var(--leading));
+  transform: translateY(var(--nudge));
+  transition: text-align 0.3s ease;
+}
+
+.specimen:empty::before {
+  content: attr(data-placeholder);
+  opacity: 0.2;
+}
+
+.specimen::selection,
+.specimen *::selection { background: var(--accent); color: var(--black); }
+
+/* Glyphs-weergave */
+.glyphs {
+  display: none;
+  --cell: clamp(3.5rem, calc(var(--size) * 0.55), 9rem);
+  grid-template-columns: repeat(auto-fill, minmax(var(--cell), 1fr));
+  border-left: 1px solid currentColor;
+  border-top: 1px solid currentColor;
+  margin: 1rem 0 0.5rem;
+}
+
+.tester.show-glyphs .glyphs  { display: grid; }
+.tester.show-glyphs .specimen { display: none; }
+
+.glyphs button {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  font-size: calc(var(--cell) * 0.55);
+  line-height: 1;
+  overflow: hidden;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  position: relative;
+}
+
+.glyphs button:hover {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.glyphs button::after {
+  content: attr(data-code);
+  position: absolute;
+  left: 0.35rem;
+  bottom: 0.25rem;
+  font-family: var(--font-main);
+  font-size: 9px;
+  opacity: 0;
+}
+
+.glyphs button:hover::after { opacity: 0.6; }
+
+/* Bedieningspaneel */
+.tester-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.75rem;
+  font-size: var(--fs-small);
+}
+
+.tester-group {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.range {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.range-label { opacity: var(--dim); }
+
+.range-value {
+  min-width: 3.2em;
+  font-variant-numeric: tabular-nums;
+}
+
+.range input {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 8.5rem;
+  height: 18px;
+  background: transparent;
+  color: inherit;
+}
+
+.range input::-webkit-slider-runnable-track {
+  height: 1px;
+  background: currentColor;
+}
+
+.range input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 13px;
+  height: 13px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: currentColor;
+  transition: transform 0.2s var(--ease-out);
+}
+
+.range input:active::-webkit-slider-thumb { transform: scale(1.5); background: var(--accent); }
+
+.range input::-moz-range-track { height: 1px; background: currentColor; }
+.range input::-moz-range-thumb {
+  width: 13px; height: 13px; border: 0; border-radius: 50%; background: currentColor;
+}
+
+.pill {
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0.2em 0.75em;
+  line-height: 1.3;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.pill:hover { background: color-mix(in srgb, var(--fg) 12%, transparent); }
+
+.pill[aria-pressed="true"] {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.pill-plain { border-color: transparent; padding-inline: 0.2em; }
+.pill-plain:hover { background: none; text-decoration: underline; text-underline-offset: 0.2em; }
+
+.tester-divider {
+  width: 1px;
+  height: 1.2em;
+  background: currentColor;
+  opacity: 0.25;
+}
+
+
+/* ---------- 12 MOBIEL ---------- */
+@media (max-width: 768px) {
+  :root {
+    --pad: 1rem;
+    --fs-large: 24px;
+  }
+
+  body { overflow: hidden; }
+
+  /* Eén kolom met native scroll-snap; js/main.js zet de projecten om en om */
+  .columns {
+    display: block;
+    height: 100dvh;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+  }
+
+  .columns::-webkit-scrollbar { display: none; }
+
+  .column {
+    position: static;
+    overflow: visible;
+    touch-action: auto;
+  }
+
+  .project {
+    position: relative;
+    height: 100dvh;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    touch-action: pan-y;
+  }
+
+  .caption { flex-direction: column; align-items: flex-start; }
+  .caption-text { max-width: 100%; }
+  .caption-desc { grid-template-rows: 1fr; opacity: 1; }
+
+  .overlay,
+  .overlay.is-wide { width: 100vw; }
+
+  .freebies-head { grid-template-columns: 1fr; }
+
+  .cv-section { grid-template-columns: 1fr; }
+  .cv-section h3 { margin-bottom: 0.3rem; opacity: var(--dim); }
+  .cv-section ul li { grid-template-columns: 4.5em 1fr; }
+
+  .license dl > div { grid-template-columns: 6.5rem 1fr; }
+
+  .range input { width: 6.5rem; }
+  .tester-controls { gap: 0.6rem 1rem; }
+  .tester-divider { display: none; }
+
+  html.info-open #columnRight { filter: none; }
+}
+
+
+/* ---------- 13 REDUCED MOTION ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
