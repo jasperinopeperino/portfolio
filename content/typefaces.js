@@ -90,6 +90,7 @@ window.TYPEFACES = [
     styles: [
       { label: "Regular", file: "Freebies/WhipCream-Regular.otf" },
     ],
+    wordmark: false,     // niet in de intro-animatie van je naam
     toppings: true,
     features: [
       { tags: ["liga", "dlig"], label: "Ligatures", on: true },
@@ -128,7 +129,6 @@ window.TYPEFACES = [
     ],
     size: 150,
     nudgeY: -0.12,
-    wordmark: false,
     charset: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
   },
 

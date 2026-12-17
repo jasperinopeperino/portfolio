@@ -83,10 +83,22 @@ const JN = window.JN = { cursor: null };
   document.head.appendChild(tag);
 })();
 
-// Fonts voor de intro (zonder typefaces met wordmark: false)
+// Fonts voor de intro (zonder typefaces met wordmark: false).
+// Elke stijl doet mee; bij een typeface met "twist" (Twist Sans) doen
+// zowel de gewone als de getwiste glyphs mee.
 const WORDMARK_FONTS = TYPEFACES
   .filter(tf => tf.wordmark !== false)
-  .flatMap(tf => tf.styles.map(s => s.family));
+  .flatMap(tf => tf.styles.flatMap(s => {
+    if (!tf.twist) return [{ family: s.family, features: '' }];
+    const set = on => tf.twist.features.map(tag => `"${tag}" ${on ? 1 : 0}`).join(', ');
+    return [{ family: s.family, features: set(false) }, { family: s.family, features: set(true) }];
+  }));
+
+// Eén letter in een willekeurige font uit de intro-lijst zetten (of terug naar normaal)
+function setIntroFont(span, font) {
+  span.style.fontFamily = font ? `"${font.family}"` : '';
+  span.style.fontFeatureSettings = font ? font.features : '';
+}
 
 
 /* ---------- 04 PROJECT ---------- */
@@ -707,7 +719,7 @@ function splitLetters(el) {
 }
 
 const fontsReady = Promise.race([
-  Promise.all(WORDMARK_FONTS.map(f => document.fonts.load(`40px "${f}"`, 'JasperNaus').catch(() => {}))),
+  Promise.all(WORDMARK_FONTS.map(f => document.fonts.load(`40px "${f.family}"`, 'JasperNaus').catch(() => {}))),
   new Promise(r => setTimeout(r, 1500)),
 ]);
 
@@ -725,10 +737,10 @@ const fontsReady = Promise.race([
     let r = 0;
     const rounds = 11;
     const t = setInterval(() => {
-      letters.forEach(s => { s.style.fontFamily = WORDMARK_FONTS.length ? rand(WORDMARK_FONTS) : ''; });
+      letters.forEach(s => setIntroFont(s, WORDMARK_FONTS.length ? rand(WORDMARK_FONTS) : null));
       if (++r >= rounds) {
         clearInterval(t);
-        letters.forEach(s => { s.style.fontFamily = ''; });
+        letters.forEach(s => setIntroFont(s, null));
         setTimeout(() => {
           intro.classList.add('is-done');
           ready();

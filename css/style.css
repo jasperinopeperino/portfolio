@@ -145,7 +145,15 @@ html:not(.play-intro) #intro { display: none; }
 .intro-word span {
   display: inline-block;
   white-space: pre;
+  /* Sommige letters (zoals de p van Space as Script) steken verder uit
+     dan de font opgeeft. Een ruimer, onzichtbaar vak zorgt dat de browser
+     bij elke fontwissel de hele letter opruimt en er geen stukje blijft hangen. */
+  padding: 0.5em 0;
+  margin: -0.5em 0;
 }
+
+/* Eigen laag voor de intro: wordt elk beeldje volledig opnieuw getekend */
+.intro-word { will-change: transform; }
 
 
 /* ---------- 05 CURSOR ---------- */
